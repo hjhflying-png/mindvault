@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindVault - 个人知识库</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* === 全局样式 === */
+        :root {
+            --bg: #F7F6F2;
+            --bg-card: #FFFFFF;
+            --bg-hover: #F0EFE9;
+            --text-primary: #1A1A1A;
+            --text-secondary: #6B6B6B;
+            --text-muted: #AAAAAA;
+            --accent: #4A7C59;
+            --accent-light: #E8F0EB;
+            --border: #E8E6DF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        /* === Header === */
+        header {
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+            height: 56px;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        /* === Main Tabs === */
+        .main-tabs {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            gap: 32px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .main-tab {
+            padding: 12px 4px;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 15px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .main-tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            font-weight: 500;
+        }
+
+        .main-tab:hover {
+            color: var(--accent);
+        }
+
+        /* === Views === */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* === 收集视图 === */
+        .collect-view {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Hero 区域 */
+        .hero-section {
+            text-align: center;
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 32px;
+        }
+
+        .hero-logo-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .hero-logo {
+            width: 48px;
+            height: 48px;
+            background: var(--accent);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .hero-logo-line-top {
+            width: 24px;
+            height: 2px;
+            background: white;
+        }
+
+        .hero-logo-line-bottom {
+            width: 24px;
+            height: 4px;
+            background: #FFE066;
+            border-radius: 2px;
+        }
+
+        .hero-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .hero-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* 输入区说明文字 */
+        .input-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .collect-tabs {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .collect-tab {
+            padding: 8px 16px;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .collect-tab.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .collect-mode {
+            display: none;
+        }
+
+        .collect-mode.active {
+            display: block;
+        }
+
+        .url-input-group {
+            margin-bottom: 16px;
+        }
+
+        .url-input-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        input[type="url"],
+        input[type="text"] {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-card);
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: #3D6A4B;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent);
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-light);
+        }
+
+        .fetch-status {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .fetch-status.error {
+            color: #C55A5A;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-card);
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .source-title-input {
+            margin-bottom: 12px;
+        }
+
+        /* 文章区域 + 摘录列表 布局 */
+        .collect-content {
+            display: flex;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .article-area {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            max-height: calc(100vh - 300px);
+            overflow-y: auto;
+        }
+
+        .article-content {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-primary);
+        }
+
+        .article-content::selection {
+            background: #FFE066;
+        }
+
+        .article-content .highlight {
+            background: #FFE066;
+            position: relative;
+        }
+
+        .excerpts-sidebar {
+            width: 320px;
+            flex-shrink: 0;
+        }
+
+        .excerpts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .excerpt-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            border-left: 3px solid var(--accent);
+            padding: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .excerpt-card.saved {
+            background: var(--bg-hover);
+            opacity: 0.7;
+        }
+
+        .excerpt-text {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .excerpt-note {
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+
+        .excerpt-note textarea {
+            width: 100%;
+            min-height: 60px;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        .excerpt-note textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .excerpt-tags-input {
+            margin-bottom: 8px;
+        }
+
+        .tags-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            min-height: 32px;
+        }
+
+        .tag-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 10px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .tag-remove {
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .tag-remove:hover {
+            color: var(--accent);
+        }
+
+        .tag-input-small {
+            border: none;
+            background: transparent;
+            font-size: 12px;
+            padding: 4px;
+            min-width: 80px;
+            flex: 1;
+        }
+
+        .tag-input-small:focus {
+            outline: none;
+        }
+
+        .tag-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .tag-suggestion {
+            padding: 2px 8px;
+            background: var(--bg-hover);
+            color: var(--text-secondary);
+            border-radius: 20px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tag-suggestion:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .excerpt-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 12px;
+        }
+
+        .saved-badge {
+            color: var(--accent);
+            font-size: 12px;
+        }
+
+        /* 选中工具条 */
+        .selection-toolbar {
+            position: absolute;
+            background: var(--text-primary);
+            border-radius: 8px;
+            padding: 6px;
+            display: none;
+            gap: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 50;
+        }
+
+        .selection-toolbar.show {
+            display: flex;
+        }
+
+        .toolbar-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        .toolbar-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* === 标签视图 === */
+        .tags-view {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            gap: 32px;
+        }
+
+        .tags-sidebar {
+            width: 200px;
+            flex-shrink: 0;
+        }
+
+        .tags-sidebar-title {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .tag-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .tag-item.active {
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .tag-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tag-count {
+            background: var(--bg-hover);
+            color: var(--text-muted);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+
+        .tag-item.active .tag-count {
+            background: var(--accent);
+            color: white;
+        }
+
+        .tag-item.unclassified {
+            color: var(--text-muted);
+        }
+
+        .tag-item.unclassified.active {
+            color: var(--accent);
+        }
+
+        .tag-delete-btn {
+            display: none;
+            position: absolute;
+            right: 8px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+            line-height: 1;
+            transition: all 0.2s ease;
+        }
+
+        .tag-item:hover .tag-delete-btn {
+            display: block;
+        }
+
+        .tag-item:hover .tag-count {
+            opacity: 0;
+        }
+
+        .tag-delete-btn:hover {
+            color: #C55A5A;
+        }
+
+        .tag-item.drag-over {
+            background: var(--accent-light);
+            border-left: 3px solid var(--accent);
+        }
+
+        .tags-content {
+            flex: 1;
+        }
+
+        .tags-content-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        .highlights-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 680px;
+        }
+
+        .highlight-block {
+            padding: 20px 24px;
+            border-radius: 12px;
+            border-left: 4px solid;
+            transition: all 0.2s ease;
+            cursor: move;
+            position: relative;
+        }
+
+        .highlight-block:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .highlight-block.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .highlight-delete-btn,
+        .highlight-edit-btn {
+            position: absolute;
+            top: 12px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .highlight-delete-btn {
+            right: 12px;
+        }
+
+        .highlight-edit-btn {
+            right: 42px;
+            font-size: 14px;
+        }
+
+        .highlight-block:hover .highlight-delete-btn,
+        .highlight-block:hover .highlight-edit-btn {
+            opacity: 1;
+        }
+
+        .highlight-delete-btn:hover {
+            background: #FEE;
+            border-color: #C55A5A;
+            color: #C55A5A;
+        }
+
+        .highlight-edit-btn:hover {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* 高亮块颜色变体 */
+        .highlight-block.color-0 {
+            background: #FFF8E7;
+            border-left-color: #F4D06F;
+        }
+
+        .highlight-block.color-1 {
+            background: #EFF6FF;
+            border-left-color: #93C5FD;
+        }
+
+        .highlight-block.color-2 {
+            background: #F0FDF4;
+            border-left-color: #86EFAC;
+        }
+
+        .highlight-block.color-3 {
+            background: #FDF4FF;
+            border-left-color: #E9D5FF;
+        }
+
+        .highlight-block.color-4 {
+            background: #FFF1F2;
+            border-left-color: #FDA4AF;
+        }
+
+        .highlight-content {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .highlight-note {
+            background: rgba(0,0,0,0.03);
+            border-left: 3px solid rgba(0,0,0,0.1);
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+
+        .highlight-note:before {
+            content: '📝 ';
+            opacity: 0.6;
+        }
+
+        .highlight-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 12px;
+            border-top: 1px solid rgba(0,0,0,0.08);
+        }
+
+        .highlight-source {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .source-favicon {
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+        }
+
+        .source-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .highlight-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        /* === 搜索视图 === */
+        .search-view {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-card);
+            font-size: 15px;
+            margin-bottom: 24px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .search-results {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        mark {
+            background: #FFE066;
+            color: inherit;
+            padding: 0 2px;
+        }
+
+        /* === Toast === */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 300;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* === 编辑模态框 === */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-muted);
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: var(--accent);
+        }
+
+        .modal-field {
+            margin-bottom: 20px;
+        }
+
+        .modal-label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .modal-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 14px;
+            line-height: 1.7;
+            resize: vertical;
+        }
+
+        .modal-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        /* === 响应式 === */
+        @media (max-width: 768px) {
+            .collect-content {
+                flex-direction: column;
+            }
+
+            .excerpts-sidebar {
+                width: 100%;
+            }
+
+            .tags-view {
+                flex-direction: column;
+            }
+
+            .tags-sidebar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">MindVault</div>
+        </div>
+    </header>
+
+    <div class="main-tabs">
+        <button class="main-tab active" data-view="collect">收集</button>
+        <button class="main-tab" data-view="tags">标签</button>
+        <button class="main-tab" data-view="search">搜索</button>
+    </div>
+
+    <!-- === 收集视图 === -->
+    <div class="view active" id="collectView">
+        <div class="collect-view">
+            <!-- Hero 区域 -->
+            <div class="hero-section">
+                <div class="hero-logo-line">
+                    <div class="hero-logo">
+                        <div class="hero-logo-line-top"></div>
+                        <div class="hero-logo-line-bottom"></div>
+                    </div>
+                    <div class="hero-title">MindVault</div>
+                </div>
+                <div class="hero-description">划线摘录网页精华，按标签聚合你的知识</div>
+            </div>
+
+            <div class="collect-tabs">
+                <button class="collect-tab active" data-mode="link">链接</button>
+                <button class="collect-tab" data-mode="paste">粘贴</button>
+            </div>
+
+            <!-- 链接方式 -->
+            <div class="collect-mode active" id="linkMode">
+                <div class="url-input-group">
+                    <div class="url-input-row">
+                        <input type="url" id="urlInput" placeholder="粘贴网页 URL，自动提取文章正文">
+                        <button class="btn" onclick="app.fetchArticle()">获取文章</button>
+                    </div>
+                    <div class="input-hint">
+                        支持新闻网站、知乎、博客等网页文章<br>
+                        微信公众号及付费文章请使用「粘贴」方式
+                    </div>
+                    <div class="fetch-status" id="fetchStatus"></div>
+                </div>
+            </div>
+
+            <!-- 粘贴方式 -->
+            <div class="collect-mode" id="pasteMode">
+                <div class="source-title-input">
+                    <input type="text" id="sourceTitleInput" placeholder="来源标题（选填，如：XXX | 微信公众号）">
+                </div>
+                <textarea id="pasteInput" placeholder="将文章全文粘贴至此处..."></textarea>
+                <div class="input-hint" style="margin-top: 8px;">
+                    适用于微信公众号、付费文章等无法直接抓取的内容
+                </div>
+                <div style="margin-top: 12px; text-align: right;">
+                    <button class="btn" onclick="app.loadPastedArticle()">开始摘录</button>
+                </div>
+            </div>
+
+            <!-- 文章区域 + 摘录列表 -->
+            <div class="collect-content" id="collectContent" style="display: none;">
+                <div class="article-area">
+                    <div class="article-content" id="articleContent"></div>
+                </div>
+                <div class="excerpts-sidebar">
+                    <div class="excerpts-list" id="excerptsList"></div>
+                </div>
+            </div>
+
+            <!-- 选中工具条 -->
+            <div class="selection-toolbar" id="selectionToolbar">
+                <button class="toolbar-btn" onclick="app.createExcerpt()">📑 摘录</button>
+                <button class="toolbar-btn" onclick="app.hideToolbar()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- === 标签视图 === -->
+    <div class="view" id="tagsView">
+        <div class="tags-view">
+            <div class="tags-sidebar">
+                <div class="tags-sidebar-title">标签</div>
+                <div id="tagsList"></div>
+            </div>
+            <div class="tags-content">
+                <h1 class="tags-content-title" id="tagsContentTitle">全部摘录</h1>
+                <div class="highlights-list" id="highlightsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- === 搜索视图 === -->
+    <div class="view" id="searchView">
+        <div class="search-view">
+            <input type="text" class="search-box" id="searchBox" placeholder="搜索摘录内容或来源...">
+            <div class="search-results" id="searchResults"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Edit Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">编辑摘录</div>
+                <button class="modal-close" onclick="app.closeEditModal()">×</button>
+            </div>
+            <div class="modal-field">
+                <label class="modal-label">摘录内容</label>
+                <textarea class="modal-textarea" id="editContent"></textarea>
+            </div>
+            <div class="modal-field">
+                <label class="modal-label">笔记</label>
+                <textarea class="modal-textarea" id="editNote" style="min-height: 80px;"></textarea>
+            </div>
+            <div class="modal-field">
+                <label class="modal-label">标签</label>
+                <div class="tags-wrapper" id="editTagsWrapper">
+                    <input type="text" class="tag-input-small" id="editTagInput" placeholder="添加标签...">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="app.closeEditModal()">取消</button>
+                <button class="btn btn-primary" onclick="app.saveEdit()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === 数据管理 ===
+        const app = {
+            sources: [],
+            excerpts: [],
+            currentSource: null,
+            currentSelection: null,
+            tempExcerpts: [], // 当前会话的临时摘录
+            allTags: [],
+
+            init() {
+                this.loadData();
+                this.setupEventListeners();
+                this.updateTagsList();
+            },
+
+            loadData() {
+                const sources = localStorage.getItem('mv_sources');
+                const excerpts = localStorage.getItem('mv_excerpts');
+                if (sources) this.sources = JSON.parse(sources);
+                if (excerpts) this.excerpts = JSON.parse(excerpts);
+                this.updateAllTags();
+            },
+
+            saveData() {
+                localStorage.setItem('mv_sources', JSON.stringify(this.sources));
+                localStorage.setItem('mv_excerpts', JSON.stringify(this.excerpts));
+                this.updateAllTags();
+            },
+
+            updateAllTags() {
+                const tagSet = new Set();
+                this.excerpts.forEach(excerpt => {
+                    excerpt.tags.forEach(tag => tagSet.add(tag));
+                });
+                this.allTags = Array.from(tagSet);
+            },
+
+            // === 事件监听 ===
+            setupEventListeners() {
+                // 主视图切换
+                document.querySelectorAll('.main-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        this.switchMainView(e.target.dataset.view);
+                    });
+                });
+
+                // 收集方式切换
+                document.querySelectorAll('.collect-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        this.switchCollectMode(e.target.dataset.mode);
+                    });
+                });
+
+                // 文章区域文字选中
+                document.addEventListener('mouseup', (e) => {
+                    if (e.target.closest('#articleContent')) {
+                        this.handleTextSelection();
+                    }
+                });
+
+                // 搜索
+                document.getElementById('searchBox').addEventListener('input', (e) => {
+                    this.performSearch(e.target.value);
+                });
+            },
+
+            switchMainView(view) {
+                document.querySelectorAll('.main-tab').forEach(tab => {
+                    tab.classList.toggle('active', tab.dataset.view === view);
+                });
+
+                document.querySelectorAll('.view').forEach(v => {
+                    v.classList.remove('active');
+                });
+                document.getElementById(view + 'View').classList.add('active');
+
+                if (view === 'tags') {
+                    this.renderTagsView();
+                }
+            },
+
+            switchCollectMode(mode) {
+                document.querySelectorAll('.collect-tab').forEach(tab => {
+                    tab.classList.toggle('active', tab.dataset.mode === mode);
+                });
+
+                document.querySelectorAll('.collect-mode').forEach(m => {
+                    m.classList.remove('active');
+                });
+                document.getElementById(mode + 'Mode').classList.add('active');
+
+                // 隐藏收集内容区
+                document.getElementById('collectContent').style.display = 'none';
+                this.currentSource = null;
+                this.tempExcerpts = [];
+            },
+
+            // === 获取文章（链接方式）===
+            async fetchArticle() {
+                const url = document.getElementById('urlInput').value.trim();
+                if (!url) {
+                    this.showToast('请输入链接');
+                    return;
+                }
+
+                const statusEl = document.getElementById('fetchStatus');
+                statusEl.textContent = '正在获取文章...';
+                statusEl.className = 'fetch-status';
+
+                // 检查是否为微信公众号
+                if (url.includes('weixin.qq.com') || url.includes('mp.weixin')) {
+                    statusEl.textContent = '微信公众号文章，请使用粘贴方式';
+                    statusEl.className = 'fetch-status error';
+                    return;
+                }
+
+                try {
+                    const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+                    const response = await fetch(proxyUrl);
+                    const data = await response.json();
+
+                    if (!data.contents) throw new Error('获取失败');
+
+                    // 解析 HTML
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(data.contents, 'text/html');
+
+                    // 提取正文
+                    let content = '';
+                    const article = doc.querySelector('article') || doc.querySelector('main') || doc.querySelector('body');
+
+                    if (article) {
+                        // 移除脚本和样式
+                        article.querySelectorAll('script, style, nav, header, footer').forEach(el => el.remove());
+                        content = article.innerText.trim();
+                    }
+
+                    if (!content || content.length < 100) {
+                        throw new Error('无法提取文章内容');
+                    }
+
+                    // 提取标题
+                    const title = doc.querySelector('title')?.textContent ||
+                                  doc.querySelector('h1')?.textContent ||
+                                  '未命名文章';
+
+                    // 创建 source
+                    const urlObj = new URL(url);
+                    this.currentSource = {
+                        id: Date.now().toString(),
+                        title: title.trim(),
+                        url: url,
+                        source: urlObj.hostname,
+                        favicon: `https://www.google.com/s2/favicons?domain=${urlObj.hostname}`,
+                        createdAt: new Date().toISOString()
+                    };
+
+                    this.displayArticle(content);
+                    statusEl.textContent = '';
+
+                } catch (error) {
+                    console.error('Fetch error:', error);
+                    statusEl.textContent = '获取失败，请使用粘贴方式';
+                    statusEl.className = 'fetch-status error';
+                }
+            },
+
+            // === 加载粘贴的文章 ===
+            loadPastedArticle() {
+                const content = document.getElementById('pasteInput').value.trim();
+                const title = document.getElementById('sourceTitleInput').value.trim() || '未命名文章';
+
+                if (!content) {
+                    this.showToast('请粘贴文章内容');
+                    return;
+                }
+
+                this.currentSource = {
+                    id: Date.now().toString(),
+                    title: title,
+                    url: '',
+                    source: '手动粘贴',
+                    favicon: '',
+                    createdAt: new Date().toISOString()
+                };
+
+                this.displayArticle(content);
+            },
+
+            // === 显示文章 ===
+            displayArticle(content) {
+                const articleContent = document.getElementById('articleContent');
+                articleContent.textContent = content;
+
+                document.getElementById('collectContent').style.display = 'flex';
+                document.getElementById('excerptsList').innerHTML = '';
+                this.tempExcerpts = [];
+            },
+
+            // === 处理文字选中 ===
+            handleTextSelection() {
+                const selection = window.getSelection();
+                const text = selection.toString().trim();
+
+                if (!text || text.length < 3) {
+                    this.hideToolbar();
+                    return;
+                }
+
+                this.currentSelection = text;
+
+                // 获取选中位置
+                const range = selection.getRangeAt(0);
+                const rect = range.getBoundingClientRect();
+
+                // 显示工具条
+                const toolbar = document.getElementById('selectionToolbar');
+                toolbar.style.left = rect.left + (rect.width / 2) - 80 + 'px';
+                toolbar.style.top = rect.top - 45 + window.scrollY + 'px';
+                toolbar.classList.add('show');
+            },
+
+            hideToolbar() {
+                document.getElementById('selectionToolbar').classList.remove('show');
+                window.getSelection().removeAllRanges();
+            },
+
+            // === 创建摘录 ===
+            createExcerpt() {
+                if (!this.currentSelection) return;
+
+                const excerpt = {
+                    id: Date.now().toString(),
+                    sourceId: this.currentSource.id,
+                    content: this.currentSelection,
+                    note: '',
+                    tags: [],
+                    createdAt: new Date().toISOString()
+                };
+
+                this.tempExcerpts.push(excerpt);
+                this.renderExcerptCard(excerpt);
+
+                // 高亮文章中的文字
+                const articleContent = document.getElementById('articleContent');
+                const html = articleContent.innerHTML;
+                const highlighted = html.replace(
+                    new RegExp(this.escapeRegex(this.currentSelection), 'g'),
+                    `<span class="highlight">${this.currentSelection}</span>`
+                );
+                articleContent.innerHTML = highlighted;
+
+                this.hideToolbar();
+                this.showToast('摘录已添加');
+            },
+
+            escapeRegex(str) {
+                return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            },
+
+            // === 渲染摘录卡片 ===
+            renderExcerptCard(excerpt) {
+                // 检查是否已存在该卡片
+                const existingCard = document.getElementById('excerpt-' + excerpt.id);
+
+                const card = document.createElement('div');
+                card.className = 'excerpt-card';
+                card.id = 'excerpt-' + excerpt.id;
+
+                const tagsHtml = (excerpt.tags || []).map(tag => {
+                    const escapedTag = tag.replace(/'/g, "\\'");
+                    return `<span class="tag-pill">${tag} <span class="tag-remove" onclick="app.removeExcerptTag('${excerpt.id}', '${escapedTag}')">×</span></span>`;
+                }).join('');
+
+                const suggestionsHtml = this.allTags.length > 0 ? `
+                    <div class="tag-suggestions">
+                        ${this.allTags.slice(0, 8).map(tag => {
+                            const escapedTag = tag.replace(/'/g, "\\'");
+                            return `<span class="tag-suggestion" onclick="app.addExcerptTag('${excerpt.id}', '${escapedTag}')">${tag}</span>`;
+                        }).join('')}
+                    </div>
+                ` : '';
+
+                card.innerHTML = `
+                    <div class="excerpt-text">${excerpt.content}</div>
+                    <div class="excerpt-note">
+                        <textarea placeholder="添加笔记（选填）..." id="note-${excerpt.id}">${excerpt.note || ''}</textarea>
+                    </div>
+                    <div class="excerpt-tags-input">
+                        <div class="tags-wrapper" id="tags-wrapper-${excerpt.id}">
+                            ${tagsHtml}
+                            <input type="text" class="tag-input-small" id="tag-input-${excerpt.id}" placeholder="添加标签..."
+                                   onkeypress="app.handleTagInput(event, '${excerpt.id}')">
+                        </div>
+                        ${suggestionsHtml}
+                    </div>
+                    <div class="excerpt-actions">
+                        <button class="btn btn-secondary" onclick="app.saveExcerpt('${excerpt.id}')">保存</button>
+                    </div>
+                `;
+
+                // 如果已存在，替换；否则追加
+                if (existingCard) {
+                    existingCard.replaceWith(card);
+                } else {
+                    document.getElementById('excerptsList').appendChild(card);
+                }
+            },
+
+            // === 标签管理 ===
+            handleTagInput(event, excerptId) {
+                if (event.key === 'Enter' || event.key === ',') {
+                    event.preventDefault();
+                    const tag = event.target.value.trim().replace(/,/g, '');
+                    if (tag) {
+                        this.addExcerptTag(excerptId, tag);
+                        event.target.value = '';
+                    }
+                }
+            },
+
+            addExcerptTag(excerptId, tag) {
+                const excerpt = this.tempExcerpts.find(e => e.id === excerptId);
+                if (!excerpt) return;
+
+                if (!excerpt.tags) {
+                    excerpt.tags = [];
+                }
+
+                if (!excerpt.tags.includes(tag)) {
+                    excerpt.tags.push(tag);
+                }
+
+                this.renderExcerptCard(excerpt);
+            },
+
+            removeExcerptTag(excerptId, tag) {
+                const excerpt = this.tempExcerpts.find(e => e.id === excerptId);
+                if (!excerpt) return;
+
+                excerpt.tags = excerpt.tags.filter(t => t !== tag);
+                this.renderExcerptCard(excerpt);
+            },
+
+            // === 保存摘录 ===
+            saveExcerpt(excerptId) {
+                const excerpt = this.tempExcerpts.find(e => e.id === excerptId);
+                if (!excerpt) {
+                    return;
+                }
+
+                // 从 DOM 读取最新的笔记内容
+                const noteEl = document.getElementById('note-' + excerptId);
+                if (noteEl) {
+                    excerpt.note = noteEl.value.trim();
+                }
+
+                // 从 DOM 读取标签（而不是依赖内存中的对象）
+                const tagsWrapper = document.getElementById('tags-wrapper-' + excerptId);
+                if (tagsWrapper) {
+                    const tagPills = tagsWrapper.querySelectorAll('.tag-pill');
+                    excerpt.tags = Array.from(tagPills).map(pill => {
+                        // 移除 × 符号，获取纯标签文本
+                        return pill.textContent.replace('×', '').trim();
+                    }).filter(Boolean);
+                }
+
+                // 确保 tags 是数组
+                if (!excerpt.tags) {
+                    excerpt.tags = [];
+                }
+
+                // 保存 source（如果还没保存）
+                if (!this.sources.find(s => s.id === this.currentSource.id)) {
+                    this.sources.push(this.currentSource);
+                }
+
+                // 保存 excerpt
+                this.excerpts.push(excerpt);
+                this.saveData();
+
+                // 更新卡片状态
+                const card = document.getElementById('excerpt-' + excerptId);
+                if (card) {
+                    card.classList.add('saved');
+                    const actionsEl = card.querySelector('.excerpt-actions');
+                    if (actionsEl) {
+                        actionsEl.innerHTML = '<div class="saved-badge">已保存 ✓</div>';
+                    }
+                }
+
+                this.showToast('摘录已保存到知识库');
+            },
+
+            // === 删除摘录 ===
+            deleteExcerpt(excerptId) {
+                if (!confirm('确认删除这条摘录？')) {
+                    return;
+                }
+
+                this.excerpts = this.excerpts.filter(e => e.id !== excerptId);
+                this.saveData();
+                this.renderTagsView();
+                this.showToast('摘录已删除');
+            },
+
+            // === 删除标签 ===
+            deleteTag(tagName) {
+                if (!confirm(`删除标签「${tagName}」将同时移除所有摘录中的该标签，确认删除？`)) {
+                    return;
+                }
+
+                let affectedCount = 0;
+                this.excerpts.forEach(excerpt => {
+                    if (excerpt.tags && excerpt.tags.includes(tagName)) {
+                        excerpt.tags = excerpt.tags.filter(t => t !== tagName);
+                        affectedCount++;
+                    }
+                });
+
+                this.saveData();
+                this.renderTagsView();
+                this.showToast(`已删除标签「${tagName}」，影响 ${affectedCount} 条摘录`);
+            },
+
+            // === 标签视图 ===
+            renderTagsView(selectedTag = null) {
+                this.updateTagsList(selectedTag);
+                this.renderHighlights(selectedTag);
+            },
+
+            updateTagsList(selectedTag = null) {
+                const tagsList = document.getElementById('tagsList');
+
+                // 重新从 localStorage 读取确保数据最新
+                const storedExcerpts = localStorage.getItem('mv_excerpts');
+                if (storedExcerpts) {
+                    this.excerpts = JSON.parse(storedExcerpts);
+                }
+
+                // 使用 Map 聚合标签
+                const tagMap = new Map();
+
+                this.excerpts.forEach((excerpt) => {
+                    if (excerpt.tags && Array.isArray(excerpt.tags)) {
+                        excerpt.tags.forEach(tag => {
+                            if (tag && tag.trim()) {
+                                const count = tagMap.get(tag) || 0;
+                                tagMap.set(tag, count + 1);
+                            }
+                        });
+                    }
+                });
+
+                // 统计未分类摘录
+                const unclassifiedCount = this.excerpts.filter(e => !e.tags || e.tags.length === 0).length;
+
+                // 按数量从多到少排序
+                const sortedTags = [...tagMap.entries()]
+                    .sort((a, b) => b[1] - a[1]);
+
+                // 渲染
+                let html = `
+                    <div class="tag-item ${!selectedTag && selectedTag !== 'unclassified' ? 'active' : ''}" onclick="app.renderTagsView(null)">
+                        <div class="tag-name">全部</div>
+                        <div class="tag-count">${this.excerpts.length}</div>
+                    </div>
+                `;
+
+                // 未分类入口（如果有未分类摘录）
+                if (unclassifiedCount > 0) {
+                    const active = selectedTag === 'unclassified' ? 'active' : '';
+                    html += `
+                        <div class="tag-item unclassified ${active}" onclick="app.renderTagsView('unclassified')">
+                            <div class="tag-name">📋 未分类</div>
+                            <div class="tag-count">${unclassifiedCount}</div>
+                        </div>
+                    `;
+                }
+
+                sortedTags.forEach(([tag, count]) => {
+                    const active = selectedTag === tag ? 'active' : '';
+                    const escapedTag = tag.replace(/'/g, "\\'");
+                    html += `
+                        <div class="tag-item ${active}"
+                             data-tag="${tag}"
+                             onclick="app.renderTagsView('${escapedTag}')"
+                             ondragover="app.handleDragOver(event)"
+                             ondragleave="app.handleDragLeave(event)"
+                             ondrop="app.handleDrop(event, '${escapedTag}')">
+                            <div class="tag-name"># ${tag}</div>
+                            <div class="tag-count">${count}</div>
+                            <button class="tag-delete-btn" onclick="event.stopPropagation(); app.deleteTag('${escapedTag}')" title="删除标签">×</button>
+                        </div>
+                    `;
+                });
+
+                tagsList.innerHTML = html;
+
+                // 更新标题
+                const title = selectedTag ? `# ${selectedTag}` : '全部摘录';
+                document.getElementById('tagsContentTitle').textContent = title;
+            },
+
+            renderHighlights(selectedTag = null) {
+                let excerpts = this.excerpts;
+
+                if (selectedTag === 'unclassified') {
+                    // 显示未分类摘录
+                    excerpts = excerpts.filter(e => !e.tags || e.tags.length === 0);
+                } else if (selectedTag) {
+                    // 显示特定标签的摘录
+                    excerpts = excerpts.filter(e => {
+                        const hasTags = e.tags && Array.isArray(e.tags);
+                        const hasTag = hasTags && e.tags.includes(selectedTag);
+                        return hasTag;
+                    });
+                }
+
+                if (excerpts.length === 0) {
+                    const emptyText = selectedTag === 'unclassified'
+                        ? '没有未分类的摘录'
+                        : '还没有摘录，去收集视图创建第一条吧';
+                    document.getElementById('highlightsList').innerHTML =
+                        `<div class="empty-state">${emptyText}</div>`;
+                    return;
+                }
+
+                const html = excerpts.map((excerpt, index) => {
+                    const source = this.sources.find(s => s.id === excerpt.sourceId);
+                    const colorIndex = index % 5;
+
+                    // 过滤掉当前选中的标签（如果有）
+                    const otherTags = selectedTag
+                        ? (excerpt.tags || []).filter(t => t !== selectedTag)
+                        : (excerpt.tags || []);
+
+                    const tagsHtml = otherTags.map(tag =>
+                        `<span class="tag-pill">${tag}</span>`
+                    ).join('');
+
+                    const faviconHtml = source?.favicon
+                        ? `<img src="${source.favicon}" class="source-favicon" alt="">`
+                        : '';
+
+                    const timeAgo = this.formatTimeAgo(excerpt.createdAt);
+
+                    const noteHtml = excerpt.note ? `<div class="highlight-note">${excerpt.note}</div>` : '';
+
+                    return `
+                        <div class="highlight-block color-${colorIndex}"
+                             draggable="true"
+                             data-excerpt-id="${excerpt.id}"
+                             ondragstart="app.handleDragStart(event)"
+                             ondragend="app.handleDragEnd(event)">
+                            <button class="highlight-edit-btn" onclick="event.stopPropagation(); app.openEditModal('${excerpt.id}')" title="编辑">✏️</button>
+                            <button class="highlight-delete-btn" onclick="event.stopPropagation(); app.deleteExcerpt('${excerpt.id}')" title="删除">×</button>
+                            <div class="highlight-content">${excerpt.content}</div>
+                            ${noteHtml}
+                            <div class="highlight-meta">
+                                <div class="highlight-source">
+                                    <div class="source-info">
+                                        ${faviconHtml}
+                                        <span>${source?.title || '未知来源'}</span>
+                                        <span>·</span>
+                                        <span>${timeAgo}</span>
+                                    </div>
+                                </div>
+                                <div class="highlight-tags">${tagsHtml}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('highlightsList').innerHTML = html;
+            },
+
+            // === 从搜索视图删除摘录 ===
+            deleteExcerptAndRefreshSearch(excerptId) {
+                if (!confirm('确认删除这条摘录？')) {
+                    return;
+                }
+
+                // 删除摘录
+                this.excerpts = this.excerpts.filter(e => e.id !== excerptId);
+                this.saveData();
+
+                // 重新执行搜索
+                const query = document.getElementById('searchBox').value;
+                this.performSearch(query);
+
+                this.showToast('摘录已删除');
+            },
+
+            // === 搜索 ===
+            performSearch(query) {
+                const searchResults = document.getElementById('searchResults');
+
+                if (!query.trim()) {
+                    searchResults.innerHTML = '';
+                    return;
+                }
+
+                const lowerQuery = query.toLowerCase();
+                const results = this.excerpts.filter(excerpt => {
+                    const source = this.sources.find(s => s.id === excerpt.sourceId);
+                    return excerpt.content.toLowerCase().includes(lowerQuery) ||
+                           source?.title.toLowerCase().includes(lowerQuery);
+                });
+
+                if (results.length === 0) {
+                    searchResults.innerHTML = '<div class="empty-state">没有找到相关摘录</div>';
+                    return;
+                }
+
+                const html = results.map((excerpt, index) => {
+                    const source = this.sources.find(s => s.id === excerpt.sourceId);
+                    const colorIndex = index % 5;
+
+                    // 高亮关键词
+                    const highlightedContent = this.highlightKeyword(excerpt.content, query);
+                    const highlightedTitle = source
+                        ? this.highlightKeyword(source.title, query)
+                        : '未知来源';
+
+                    const tagsHtml = (excerpt.tags || []).map(tag =>
+                        `<span class="tag-pill">${tag}</span>`
+                    ).join('');
+
+                    const faviconHtml = source?.favicon
+                        ? `<img src="${source.favicon}" class="source-favicon" alt="">`
+                        : '';
+
+                    const timeAgo = this.formatTimeAgo(excerpt.createdAt);
+
+                    const noteHtml = excerpt.note ? `<div class="highlight-note">${excerpt.note}</div>` : '';
+
+                    return `
+                        <div class="highlight-block color-${colorIndex}">
+                            <button class="highlight-edit-btn" onclick="event.stopPropagation(); app.openEditModal('${excerpt.id}')" title="编辑">✏️</button>
+                            <button class="highlight-delete-btn" onclick="event.stopPropagation(); app.deleteExcerptAndRefreshSearch('${excerpt.id}')" title="删除">×</button>
+                            <div class="highlight-content">${highlightedContent}</div>
+                            ${noteHtml}
+                            <div class="highlight-meta">
+                                <div class="highlight-source">
+                                    <div class="source-info">
+                                        ${faviconHtml}
+                                        <span>${highlightedTitle}</span>
+                                        <span>·</span>
+                                        <span>${timeAgo}</span>
+                                    </div>
+                                </div>
+                                <div class="highlight-tags">${tagsHtml}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                searchResults.innerHTML = html;
+            },
+
+            highlightKeyword(text, keyword) {
+                const regex = new RegExp(`(${this.escapeRegex(keyword)})`, 'gi');
+                return text.replace(regex, '<mark>$1</mark>');
+            },
+
+            // === 编辑功能 ===
+            editingExcerptId: null,
+
+            openEditModal(excerptId) {
+                const excerpt = this.excerpts.find(e => e.id === excerptId);
+                if (!excerpt) return;
+
+                this.editingExcerptId = excerptId;
+
+                // 填充内容
+                document.getElementById('editContent').value = excerpt.content || '';
+                document.getElementById('editNote').value = excerpt.note || '';
+
+                // 填充标签
+                const tagsWrapper = document.getElementById('editTagsWrapper');
+                tagsWrapper.innerHTML = '';
+
+                if (excerpt.tags && excerpt.tags.length > 0) {
+                    excerpt.tags.forEach(tag => {
+                        const pill = document.createElement('span');
+                        pill.className = 'tag-pill';
+                        pill.innerHTML = `${tag} <span class="tag-remove" onclick="this.parentElement.remove()">×</span>`;
+                        tagsWrapper.appendChild(pill);
+                    });
+                }
+
+                // 添加输入框
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'tag-input-small';
+                input.id = 'editTagInput';
+                input.placeholder = '添加标签...';
+                input.onkeypress = (e) => {
+                    if (e.key === 'Enter' || e.key === ',') {
+                        e.preventDefault();
+                        const tag = e.target.value.trim().replace(/,/g, '');
+                        if (tag) {
+                            const pill = document.createElement('span');
+                            pill.className = 'tag-pill';
+                            pill.innerHTML = `${tag} <span class="tag-remove" onclick="this.parentElement.remove()">×</span>`;
+                            tagsWrapper.insertBefore(pill, input);
+                            e.target.value = '';
+                        }
+                    }
+                };
+                tagsWrapper.appendChild(input);
+
+                // 显示模态框
+                document.getElementById('editModal').classList.add('show');
+            },
+
+            closeEditModal() {
+                document.getElementById('editModal').classList.remove('show');
+                this.editingExcerptId = null;
+            },
+
+            saveEdit() {
+                if (!this.editingExcerptId) return;
+
+                const excerpt = this.excerpts.find(e => e.id === this.editingExcerptId);
+                if (!excerpt) return;
+
+                // 读取内容
+                excerpt.content = document.getElementById('editContent').value.trim();
+                excerpt.note = document.getElementById('editNote').value.trim();
+
+                // 读取标签
+                const tagsWrapper = document.getElementById('editTagsWrapper');
+                const tagPills = tagsWrapper.querySelectorAll('.tag-pill');
+                excerpt.tags = Array.from(tagPills).map(pill => {
+                    return pill.textContent.replace('×', '').trim();
+                }).filter(Boolean);
+
+                // 保存
+                this.saveData();
+                this.closeEditModal();
+
+                // 刷新当前视图
+                if (document.getElementById('tagsView').classList.contains('active')) {
+                    this.renderTagsView();
+                } else if (document.getElementById('searchView').classList.contains('active')) {
+                    const query = document.getElementById('searchBox').value;
+                    this.performSearch(query);
+                }
+
+                this.showToast('摘录已更新');
+            },
+
+            // === 拖拽功能 ===
+            draggedExcerptId: null,
+
+            handleDragStart(event) {
+                this.draggedExcerptId = event.target.dataset.excerptId;
+                event.target.classList.add('dragging');
+                event.dataTransfer.effectAllowed = 'move';
+            },
+
+            handleDragEnd(event) {
+                event.target.classList.remove('dragging');
+                this.draggedExcerptId = null;
+            },
+
+            handleDragOver(event) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'move';
+                event.currentTarget.classList.add('drag-over');
+            },
+
+            handleDragLeave(event) {
+                event.currentTarget.classList.remove('drag-over');
+            },
+
+            handleDrop(event, tagName) {
+                event.preventDefault();
+                event.currentTarget.classList.remove('drag-over');
+
+                if (!this.draggedExcerptId) return;
+
+                // 找到摘录
+                const excerpt = this.excerpts.find(e => e.id === this.draggedExcerptId);
+                if (!excerpt) return;
+
+                // 确保 tags 数组存在
+                if (!excerpt.tags) {
+                    excerpt.tags = [];
+                }
+
+                // 添加标签（如果还没有）
+                if (!excerpt.tags.includes(tagName)) {
+                    excerpt.tags.push(tagName);
+                    this.saveData();
+                    this.renderTagsView();
+                    this.showToast(`已将摘录添加到「${tagName}」标签`);
+                } else {
+                    this.showToast(`该摘录已有「${tagName}」标签`);
+                }
+
+                this.draggedExcerptId = null;
+            },
+
+            // === 工具函数 ===
+            formatTimeAgo(dateString) {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diff = now - date;
+
+                const minutes = Math.floor(diff / 60000);
+                const hours = Math.floor(diff / 3600000);
+                const days = Math.floor(diff / 86400000);
+
+                if (minutes < 1) return '刚刚';
+                if (minutes < 60) return `${minutes}分钟前`;
+                if (hours < 24) return `${hours}小时前`;
+                if (days < 30) return `${days}天前`;
+
+                return date.toLocaleDateString('zh-CN');
+            },
+
+            showToast(message) {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2000);
+            }
+        };
+
+        // === 初始化 ===
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
